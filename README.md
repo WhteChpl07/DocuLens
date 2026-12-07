@@ -51,29 +51,4 @@ A completely standalone, zero-dependency document intelligence and entity networ
 10. **Comprehensive Export Capabilities**:
     - Instant export to **Markdown (`.md`)**, **JSON (`.json`)**, **CSV (`.csv`)**, **BibTeX (`.bib`)**, and **Print-to-PDF** (`@media print` dossier layout).
 
----
 
-## How to Run
-
-### Option 1: Standalone Single-File App ([DocuLens_App.html](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/DocuLens_App.html))
-- **`DocuLens_App.html`** is an **all-in-one single file** containing the entire application (HTML, CSS, NLP engine, Knowledge Graph physics simulation, sample data, and PDF decoders) in a single portable file.
-- Double-click to open in Safari, Chrome, Edge, or Firefox on Mac, Windows, or Linux.
-
-### Option 2: Native macOS App ([DocuLens.app](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/DocuLens.app))
-- Double-click **`DocuLens.app`** in macOS Finder to launch the application directly.
-- Or open via Terminal:
-  ```bash
-  open DocuLens_App.html
-  ```
-
----
-
-## File Manifest
-- [`DocuLens_App.html`](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/DocuLens_App.html): Standalone all-in-one application.
-- [`DocuLens_App.zip`](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/DocuLens_App.zip): Complete distributable archive (~1.6 MB).
-- [`DocuLens.app`](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/DocuLens.app): Native macOS application bundle.
-- [`index.html`](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/index.html): Modular web entry point.
-- [`css/styles.css`](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/css/styles.css): Institutional design system stylesheet.
-- [`js/graph.js`](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/js/graph.js): Hierarchical family-tree knowledge engine and BFS path-tracer.
-- [`js/nlp.js`](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/js/nlp.js): Client-side NLP algorithms.
-- [`js/app.js`](file:///Users/creedanracsek/Library/Mobile%20Documents/com~apple~CloudDocs/Google%20Antigravity%20Agent%20Projects/Lab5/js/app.js): Application controller and DOM coordinator.
