@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuLens - Autonomous Document Intelligence &amp; Relational Knowledge Graph</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- PDF.js library for client-side PDF rendering/extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <!-- Official Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-wrapper">
+        <div class="brand-seal" title="DocuLens Institutional Engine">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <circle cx="11" cy="14" r="3"></circle>
+            <path d="m13.5 16.5 2.5 2.5"></path>
+          </svg>
+        </div>
+        <div class="brand-title-group">
+          <span class="brand-title">DocuLens</span>
+          <span class="brand-subtext">Autonomous Document Intelligence &amp; Knowledge Graph Engine</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="privacy-banner-pill" title="Execution is restricted to local in-memory processing with zero cloud transmission.">
+          <span class="privacy-indicator-square"></span>
+          <span>100% Client-Side • Zero APIs</span>
+        </div>
+        <div class="header-export-group" role="group" aria-label="Export Reports">
+          <button id="btn-export-md" class="btn-header-grouped" title="Download report in Markdown format" aria-label="Export Markdown">Markdown</button>
+          <button id="btn-export-json" class="btn-header-grouped" title="Download structured data in JSON format" aria-label="Export JSON">JSON</button>
+          <button id="btn-export-csv" class="btn-header-grouped" title="Download extracted entities and milestones as CSV spreadsheet" aria-label="Export CSV">CSV</button>
+          <button id="btn-export-bib" class="btn-header-grouped" title="Download BibTeX citation record" aria-label="Export BibTeX">BibTeX</button>
+          <button id="btn-print-report" class="btn-header-grouped" title="Print or save institutional briefing as PDF" aria-label="Print Briefing">Print PDF</button>
+        </div>
+        <button id="theme-toggle" class="btn-header" title="Toggle between institutional Light and Dark display modes" aria-label="Toggle Theme">
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-label">Dark Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Desktop Workstation Layout -->
+  <main class="main-layout">
+    <!-- Left Sidebar: Controls & Ingestion -->
+    <aside class="sidebar">
+      <!-- File Ingestion Card -->
+      <div class="inst-card">
+        <h2 class="card-heading">
+          <span>Document Corpus</span>
+          <span class="card-heading-tag">Local</span>
+        </h2>
+
+        <div id="dropzone" class="dropzone-inst" role="button" tabindex="0" aria-label="Document Upload Dropzone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <div class="dropzone-inst-title">Drop or Browse Documents</div>
+          <div class="dropzone-inst-sub">PDF, DOCX, TXT, MD, CSV, HTML</div>
+          <input type="file" id="file-input" class="file-input" multiple accept=".pdf,.docx,.txt,.md,.csv,.html,.htm,application/pdf,text/plain,text/markdown,text/csv,text/html,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        </div>
+
+        <!-- Preloaded Reference Dossiers -->
+        <div class="sample-list" id="corpus-list">
+          <button id="sample-the-shining" class="btn-sample" type="button">
+            <span class="sample-bullet"></span>
+            <div class="sample-meta">
+              <div class="sample-name">The Shining (1980 film)</div>
+              <div class="sample-desc">Wikipedia • Stanley Kubrick</div>
+            </div>
+          </button>
+          <button id="sample-frankenstein" class="btn-sample" type="button">
+            <span class="sample-bullet"></span>
+            <div class="sample-meta">
+              <div class="sample-name">Frankenstein (1818 novel)</div>
+              <div class="sample-desc">Wikipedia • Mary Shelley</div>
+            </div>
+          </button>
+          <button id="sample-current-events" class="btn-sample" type="button">
+            <span class="sample-bullet"></span>
+            <div class="sample-meta">
+              <div class="sample-name">Portal: Current Events</div>
+              <div class="sample-desc">Wikipedia • December 2026</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Document Telemetry Card -->
+      <div class="inst-card">
+        <h2 class="card-heading">
+          <span>Document Telemetry</span>
+        </h2>
+        <table class="meta-table">
+          <tbody>
+            <tr>
+              <td class="td-label">Active Document:</td>
+              <td id="doc-title" class="td-val">None</td>
+            </tr>
+            <tr>
+              <td class="td-label">Page Count:</td>
+              <td id="doc-pages" class="td-val">0</td>
+            </tr>
+            <tr>
+              <td class="td-label">Lexical Word Count:</td>
+              <td id="doc-words" class="td-val">0 words</td>
+            </tr>
+            <tr>
+              <td class="td-label">Estimated Read Time:</td>
+              <td id="doc-time" class="td-val">0 min</td>
+            </tr>
+            <tr>
+              <td class="td-label">Reading Grade (FK):</td>
+              <td id="doc-grade" class="td-val">-</td>
+            </tr>
+            <tr>
+              <td class="td-label">Lexical Diversity:</td>
+              <td id="doc-diversity" class="td-val">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Targeted Extraction Query Panel -->
+      <div class="inst-card">
+        <h2 class="card-heading">
+          <span>Targeted Query Engine</span>
+        </h2>
+        <div class="card-caption">
+          Isolate targeted textual evidence or select a pre-configured heuristic filter:
+        </div>
+
+        <!-- Quick filter chips -->
+        <div class="prompt-chips">
+          <button class="chip-inst" data-prompt="Show all budgets, box office gross, and financial dollar figures" type="button">Financial Figures</button>
+          <button class="chip-inst" data-prompt="Extract direct quotes and statements by people" type="button">Attributed Quotations</button>
+          <button class="chip-inst" data-prompt="Find casualties, accidents, injuries, and conflict impacts" type="button">Casualties &amp; Safety</button>
+          <button class="chip-inst" data-prompt="List all geographic locations, cities, and countries" type="button">Geographic Places</button>
+          <button class="chip-inst" data-prompt="Awards, film accolades, and honors" type="button">Accolades &amp; Honors</button>
+        </div>
+
+        <textarea id="custom-prompt" class="prompt-textarea" placeholder="Enter query (e.g. 'Extract all judicial rulings and trial proceedings', 'Find weapon mentions', or custom terminology)..."></textarea>
+
+        <button id="btn-run-custom-action" class="btn-primary-inst" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Execute Targeted Query</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content / Analysis Results Area -->
+    <section class="content-area">
+      <!-- Non-Destructive Live Status Banner -->
+      <div id="status-notification" class="status-notification" style="display: none;">
+        <div class="spinner-small"></div>
+        <span id="status-message">Executing analysis pipeline...</span>
+      </div>
+
+      <!-- Institutional Tab Strip -->
+      <nav class="inst-tabs" aria-label="Analysis Tabs">
+        <button class="tab-link active" data-tab="summary" type="button">
+          <span>Executive Briefing</span>
+        </button>
+        <button class="tab-link" data-tab="dates" type="button">
+          <span>Chronological Milestones</span>
+          <span id="badge-dates" class="tab-count-badge">0</span>
+        </button>
+        <button class="tab-link" data-tab="names" type="button">
+          <span>Key Figures &amp; Entities</span>
+          <span id="badge-names" class="tab-count-badge">0</span>
+        </button>
+        <button class="tab-link" data-tab="topics" type="button">
+          <span>Thematic Disciplines</span>
+          <span id="badge-topics" class="tab-count-badge">0</span>
+        </button>
+        <button class="tab-link" data-tab="graph" type="button">
+          <span>Relational Knowledge Graph</span>
+          <span id="badge-graph" class="tab-count-badge">Tree</span>
+        </button>
+        <button class="tab-link" data-tab="compare" type="button">
+          <span>Corpus Comparison</span>
+          <span id="badge-compare" class="tab-count-badge">2 Docs</span>
+        </button>
+        <button class="tab-link" data-tab="privacy" type="button">
+          <span>Privacy &amp; PII Audit</span>
+          <span id="badge-privacy" class="tab-count-badge">0</span>
+        </button>
+        <button class="tab-link" data-tab="custom" type="button">
+          <span>Targeted Query</span>
+          <span id="badge-custom" class="tab-count-badge">0</span>
+        </button>
+        <button class="tab-link" data-tab="raw" type="button">
+          <span>Source Text Archive</span>
+        </button>
+      </nav>
+
+      <!-- Panel 1: Executive Briefing -->
+      <div id="panel-summary" class="tab-panel active">
+        <div class="inst-panel-body">
+          <div class="panel-title-row">
+            <h3 class="panel-title">Executive Briefing &amp; High-Salience Findings</h3>
+            <div class="panel-controls-inline">
+              <label for="summary-depth" class="control-inline-label">Depth:</label>
+              <select id="summary-depth" class="select-sm" title="Adjust number of key findings">
+                <option value="3">Concise (3)</option>
+                <option value="5" selected>Standard (5)</option>
+                <option value="8">Detailed (8)</option>
+                <option value="10">Deep (10)</option>
+              </select>
+              <button id="btn-copy-summary" class="btn-action-sm" type="button" title="Copy briefing text to clipboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copy Briefing</span>
+              </button>
+            </div>
+          </div>
+          <div class="panel-methodology-note">
+            <strong>Methodology:</strong> Sentences are scored using term frequency–inverse document frequency (TF-IDF), structural position weighting, and discourse marker boosts. Click any citation's <em>[Locate]</em> marker to inspect it in context.
+          </div>
+
+          <div class="summary-desktop-grid">
+            <div class="summary-col-primary">
+              <div class="section-subhead">High-Salience Propositions</div>
+              <ul id="summary-bullets" class="briefing-list">
+                <li class="briefing-item">
+                  <span class="briefing-body">Select a context file or upload a document to generate the executive briefing.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="summary-col-secondary">
+              <div class="section-subhead">Comprehensive Narrative Overview</div>
+              <div id="summary-narrative" class="narrative-box"></div>
+
+              <div class="section-subhead" style="margin-top: 1.15rem;">Linguistic Readability &amp; Density Telemetry</div>
+              <div id="telemetry-dashboard" class="telemetry-dashboard"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Chronological Milestones -->
+      <div id="panel-dates" class="tab-panel">
+        <div class="inst-panel-body">
+          <div class="panel-title-row">
+            <h3 class="panel-title">Chronological Milestones &amp; Temporal Sequence</h3>
+          </div>
+          <div class="panel-methodology-note">
+            <strong>Methodology:</strong> Temporal expressions, Gregorian calendar dates, historical spans, and ancient BCE notations are parsed and sorted with their surrounding contextual event records.
+          </div>
+          <div id="dates-list" class="chronology-track"></div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Key Figures & Entities -->
+      <div id="panel-names" class="tab-panel">
+        <div class="inst-panel-body">
+          <div class="panel-title-row">
+            <h3 class="panel-title">Key Figures, Public Officials &amp; Notable Entities</h3>
+          </div>
+          <div class="panel-methodology-note">
+            <strong>Methodology:</strong> Proper nouns and honorific title constructs are classified into institutional domains and indexed by citation frequency. Use alias merging below to unify name variants across the roster and Knowledge Tree.
+          </div>
+          <div class="alias-merge-bar">
+            <span class="control-inline-label">Merge Entity Alias:</span>
+            <select id="alias-source-select" class="select-sm"></select>
+            <span class="control-inline-label">into</span>
+            <select id="alias-target-select" class="select-sm"></select>
+            <button id="btn-merge-alias" class="btn-action-sm" type="button">Merge Alias</button>
+            <button id="btn-reset-aliases" class="btn-action-sm" type="button">Reset Rules</button>
+          </div>
+          <div id="names-grid" class="figures-grid"></div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Thematic Disciplines -->
+      <div id="panel-topics" class="tab-panel">
+        <div class="inst-panel-body">
+          <div class="panel-title-row">
+            <h3 class="panel-title">Thematic Disciplines &amp; Contextual Linkages</h3>
+          </div>
+          <div class="panel-methodology-note">
+            <strong>Methodology:</strong> Maps high-frequency conceptual clusters to established historical precedents, academic literature, international law, and disciplinary frameworks.
+          </div>
+          <div id="topics-container" class="thematic-stack"></div>
+        </div>
+      </div>
+
+      <!-- Panel 5: Relational Knowledge Graph & Path-Tracer -->
+      <div id="panel-graph" class="tab-panel">
+        <div class="inst-panel-body">
+          <div class="panel-title-row">
+            <h3 class="panel-title">Relational Knowledge Tree &amp; Entity Lineage</h3>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Hierarchical Family-Tree Architecture</span>
+          </div>
+          <div class="panel-methodology-note">
+            <strong>Methodology:</strong> Organizes document entities into structured taxonomic branches beneath the source root. Click any category header to collapse or expand its column. Click any leaf card to reveal cross-branch co-occurrences, attach researcher notes, or run a BFS path trace.
+          </div>
+
+          <!-- Interactive Filter & Search Controls -->
+          <div class="graph-filter-bar">
+            <div class="graph-filter-group">
+              <label for="graph-search-input" class="control-inline-label">Search Tree:</label>
+              <input id="graph-search-input" type="text" class="input-sm" placeholder="Find entity or topic...">
+              <button id="btn-graph-search" class="btn-action-sm" type="button">Focus</button>
+            </div>
+            <div class="graph-filter-group">
+              <label for="graph-min-citations" class="control-inline-label">Min Citations:</label>
+              <select id="graph-min-citations" class="select-sm">
+                <option value="1" selected>All (1+)</option>
+                <option value="2">2+ Mentions</option>
+                <option value="3">3+ Mentions</option>
+                <option value="5">5+ Mentions</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="graph-layout-grid">
+            <!-- Canvas Visualizer Container -->
+            <div class="graph-canvas-container">
+              <canvas id="knowledge-graph-canvas"></canvas>
+
+              <!-- Graph Controls Toolbar -->
+              <div class="graph-toolbar">
+                <button id="btn-graph-zoom-out" class="btn-graph-tool" type="button" title="Zoom out">
+                  <span>-</span>
+                </button>
+                <span id="graph-zoom-level" class="graph-zoom-readout" title="Current zoom scale">85%</span>
+                <button id="btn-graph-zoom-in" class="btn-graph-tool" type="button" title="Zoom in">
+                  <span>+</span>
+                </button>
+                <span class="toolbar-sep"></span>
+                <button id="btn-graph-zoom-100" class="btn-graph-tool" type="button" title="Set zoom to 100%">
+                  <span>100%</span>
+                </button>
+                <button id="btn-graph-reset" class="btn-graph-tool" type="button" title="Fit entire tree cleanly into window">
+                  <span>Fit Tree</span>
+                </button>
+                <span class="toolbar-sep"></span>
+                <button id="btn-graph-export-png" class="btn-graph-tool" type="button" title="Download knowledge tree as PNG image">
+                  <span>PNG</span>
+                </button>
+                <button id="btn-graph-export-svg" class="btn-graph-tool" type="button" title="Download knowledge tree as SVG vector">
+                  <span>SVG</span>
+                </button>
+              </div>
+
+              <!-- Graph Legend -->
+              <div class="graph-legend">
+                <div class="legend-item">
+                  <span class="legend-dot person"></span>
+                  <span>Persons / Figures</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot date"></span>
+                  <span>Chronological Milestones</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot topic"></span>
+                  <span>Thematic Disciplines</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Path-Tracer & Entity Inspector Sidebar -->
+            <div class="graph-side-panel">
+              <!-- Path-Tracer Tool -->
+              <div class="graph-inspector-card">
+                <h4 class="inspector-title">Entity Path-Tracer (Multi-Hop)</h4>
+                <div class="card-caption">
+                  Select two entities to discover the narrative bridge connecting them through the source text:
+                </div>
+                <div class="path-tracer-form">
+                  <label class="path-select-label" for="path-start-node">Origin Entity:</label>
+                  <select id="path-start-node" class="path-select">
+                    <option value="">Select Origin...</option>
+                  </select>
+
+                  <label class="path-select-label" for="path-target-node">Destination Entity:</label>
+                  <select id="path-target-node" class="path-select">
+                    <option value="">Select Destination...</option>
+                  </select>
+
+                  <button id="btn-trace-path" class="btn-primary-inst" type="button" style="margin-top: 0.35rem; padding: 0.4rem;">
+                    <span>Trace Narrative Path</span>
+                  </button>
+                </div>
+
+                <div id="path-trace-output" class="path-result-box" style="display: none;"></div>
+              </div>
+
+              <!-- Node Inspector Dossier -->
+              <div class="graph-inspector-card">
+                <h4 class="inspector-title">Inspected Entity Dossier</h4>
+                <div id="node-inspector-content" style="font-size: 0.775rem; color: var(--text-secondary); line-height: 1.45;">
+                  <em>Click any card on the knowledge tree to inspect its parent lineage, cross-branch co-occurrences, and attach researcher notes.</em>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 6: Multi-Document Corpus Comparison -->
+      <div id="panel-compare" class="tab-panel">
+        <div class="inst-panel-body">
+          <div class="panel-title-row">
+            <h3 class="panel-title">Cross-Document Corpus Comparison</h3>
+          </div>
+          <div class="panel-methodology-note">
+            <strong>Methodology:</strong> Compares any two loaded documents in your local session corpus to detect overlapping named figures, shared historical dates, lexical similarity, and divergent financial or quantitative claims.
+          </div>
+          <div class="compare-controls-bar">
+            <div class="compare-select-group">
+              <label for="compare-doc-a" class="control-inline-label">Document A:</label>
+              <select id="compare-doc-a" class="path-select"></select>
+            </div>
+            <div class="compare-select-group">
+              <label for="compare-doc-b" class="control-inline-label">Document B:</label>
+              <select id="compare-doc-b" class="path-select"></select>
+            </div>
+            <button id="btn-run-compare" class="btn-primary-inst" type="button" style="width: auto; padding: 0.45rem 1rem;">Compare Documents</button>
+          </div>
+          <div id="compare-output"></div>
+        </div>
+      </div>
+
+      <!-- Panel 7: Privacy & PII Audit / Redactor -->
+      <div id="panel-privacy" class="tab-panel">
+        <div class="inst-panel-body">
+          <div class="panel-title-row">
+            <h3 class="panel-title">Privacy Audit &amp; Local Document Redactor</h3>
+            <button id="btn-download-redacted" class="btn-action-sm" type="button">Download Redacted (.txt)</button>
+          </div>
+          <div class="panel-methodology-note">
+            <strong>Methodology:</strong> Locally scans document text for sensitive identifiers (emails, phone numbers, SSNs, IPv4 addresses, card/account sequences) and user-defined confidential terms, generating a scrubbed plain-text export without leaving your browser.
+          </div>
+          <div class="privacy-controls-bar">
+            <input id="custom-redact-terms" type="text" class="input-sm" style="flex: 1;" placeholder="Optional comma-separated terms or names to redact (e.g. Jack Torrance, Overlook Hotel)...">
+            <button id="btn-run-privacy-scan" class="btn-action-sm" type="button">Scan &amp; Preview Redaction</button>
+          </div>
+          <div id="privacy-audit-output"></div>
+        </div>
+      </div>
+
+      <!-- Panel 8: Targeted Query Results -->
+      <div id="panel-custom" class="tab-panel">
+        <div class="inst-panel-body">
+          <div class="panel-title-row">
+            <h3 class="panel-title">Targeted Query Findings</h3>
+          </div>
+          <div id="custom-result-container"></div>
+        </div>
+      </div>
+
+      <!-- Panel 9: Source Text Archive -->
+      <div id="panel-raw" class="tab-panel">
+        <div class="inst-panel-body">
+          <div class="panel-title-row">
+            <h3 class="panel-title">Normalized Source Text Archive</h3>
+            <div class="panel-controls-inline">
+              <input id="raw-search-input" type="text" class="input-sm" placeholder="Search source archive...">
+              <button id="btn-raw-prev" class="btn-action-sm" type="button">Prev</button>
+              <button id="btn-raw-next" class="btn-action-sm" type="button">Next</button>
+              <span id="raw-search-count" class="control-inline-label">0 matches</span>
+            </div>
+          </div>
+          <div class="panel-methodology-note">
+            <strong>Technical Note:</strong> Pre-processed UTF-8 plain text extracted locally from document streams with page boundary markers and citation jump highlights.
+          </div>
+          <div id="raw-text-viewer" class="raw-stream-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Official Footer -->
+  <footer class="app-footer">
+    <p>DocuLens Autonomous Document Intelligence Engine • Standardized Reference Architecture • 100% Client-Side In-Memory Execution • Zero External API Dependencies</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/samples.js"></script>
+  <script src="js/nlp.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
